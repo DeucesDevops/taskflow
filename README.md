@@ -48,6 +48,8 @@ docker compose down
 
 ## Deployment
 
+Pushes, PRs and merges validate only. Azure publishing and planning require an explicit manual workflow input; deployment promotion is manual. No Azure resources are needed to run or validate the application with Compose.
+
 The Azure platform is Terraform, Helm, and GitHub Actions. AKS runs the five application containers. PostgreSQL Flexible Server and Azure Cache for Redis are optional managed modules. RabbitMQ runs in the cluster. The default region is `uksouth`. The public domain is a Terraform variable; `example.com` in the example tfvars is not a real zone.
 
 ```sh
@@ -64,6 +66,8 @@ make kubeconfig ENV=dev
 Details are in [docs/SETUP.md](docs/SETUP.md), [docs/PIPELINE.md](docs/PIPELINE.md), and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Tests
+
+Run `make local-verify` to build the complete Compose stack, exercise the API and access isolation, and verify persistence across container recreation. It keeps the data volumes and leaves the application running. CI runs these container checks on a disposable GitHub runner, plus the opt-in PostgreSQL/Redis integration suites and Helm contracts. See [verification](docs/verification.md).
 
 Service checks, from each directory, with that language toolchain installed:
 

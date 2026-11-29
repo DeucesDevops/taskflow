@@ -22,7 +22,7 @@ cp backend.hcl.example backend.hcl
 cp terraform.tfvars.example terraform.tfvars
 ```
 
-Change `domain_name` if `example.com` is only the example. Set `TF_VAR_postgres_administrator_password` when managed Postgres is enabled. The password must be URL-safe and at least 16 characters.
+Run the following Make commands from the repository root, not from the environment directory. Set `domain_name` to the real DNS zone. Set `api_server_authorized_ip_ranges` to your operator/runner public CIDRs; its RFC 5737 default cannot reach a cluster. Set `admin_group_object_ids` to an Entra group containing the operator and confirm AKS RBAC access before stage 2. Set `TF_VAR_postgres_administrator_password` when managed Postgres is enabled. The password must be URL-safe and at least 16 characters.
 
 ```sh
 make plan ENV=dev
@@ -53,4 +53,8 @@ Delegate the domain to the `dns_name_servers` output. external-dns and cert-mana
 
 Store the identity output `github_client_id` as `AZURE_CLIENT_ID`, plus `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`. These are identifiers for `azure/login`, not a client secret. For plan on pull requests, also set `TF_STATE_RESOURCE_GROUP`, `TF_STATE_STORAGE_ACCOUNT`, `TF_STATE_CONTAINER`, and optionally `TF_DOMAIN_NAME` and `ACR_LOGIN_SERVER` / `ACR_NAME`.
 
+Pushes do not sign in to Azure. Manually dispatch `build-push.yaml` with `publish=true` only when you intend to publish images to an existing registry. Manually dispatch `terraform.yaml` with `azure_plan=true` only when you intend to read Azure for a plan. Local CLI operations use your Azure CLI login; GitHub opts into OIDC through `ARM_USE_OIDC=true`.
+
 Protect the GitHub environment named `production` with required reviewers. That gate is what `deploy.yaml` waits on.
+
+The application chart deliberately keeps example endpoints until an environment exists. Supply the real registry, PostgreSQL host/user, ingress host, and an existing scanned image tag for every service before syncing. The Argo CD application chart supports these non-secret overrides through `valuesObject`; use a private local values file when bootstrapping, as described in the cluster runbook. Never put database passwords or Redis connection strings in Helm values.
