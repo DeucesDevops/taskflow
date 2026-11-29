@@ -20,3 +20,4 @@ service:
   type: ClusterIP
 extraConfiguration: |
   consumer_timeout = 3600000
+  prometheus.return_per_object_metrics = true

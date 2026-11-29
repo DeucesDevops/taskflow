@@ -25,6 +25,7 @@ locals {
   github_subjects = [
     "repo:${var.github_repository}:pull_request",
     "repo:${var.github_repository}:ref:refs/heads/dev",
+    "repo:${var.github_repository}:ref:refs/heads/main",
     "repo:${var.github_repository}:environment:dev",
     "repo:${var.github_repository}:environment:production",
   ]

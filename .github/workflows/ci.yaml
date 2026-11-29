@@ -200,6 +200,7 @@ jobs:
           cat > "${RUNNER_TEMP}/test-ports.yaml" <<'YAML'
           services:
             redis:
+              networks: [backend, ingress]
               ports:
                 - "127.0.0.1:6379:6379"
           YAML

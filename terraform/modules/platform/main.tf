@@ -103,6 +103,23 @@ resource "helm_release" "cert_manager" {
   ]
 }
 
+# ExternalDNS's Azure provider reads this non-secret configuration file.
+resource "kubernetes_config_map" "external_dns" {
+  metadata {
+    name      = "external-dns-azure"
+    namespace = kubernetes_namespace.this["external-dns"].metadata[0].name
+  }
+
+  data = {
+    "azure.json" = jsonencode({
+      tenantId                     = var.tenant_id
+      subscriptionId               = var.subscription_id
+      resourceGroup                = var.dns_resource_group_name
+      useWorkloadIdentityExtension = true
+    })
+  }
+}
+
 resource "helm_release" "external_dns" {
   name       = "external-dns"
   namespace  = kubernetes_namespace.this["external-dns"].metadata[0].name
@@ -122,11 +139,17 @@ resource "helm_release" "external_dns" {
           "azure.workload.identity/client-id" = var.external_dns_client_id
         }
       }
-      env = [
-        { name = "AZURE_SUBSCRIPTION_ID", value = var.subscription_id },
-        { name = "AZURE_TENANT_ID", value = var.tenant_id },
-        { name = "AZURE_RESOURCE_GROUP", value = var.dns_resource_group_name },
-      ]
+      extraVolumes = [{
+        name = "azure-config"
+        configMap = {
+          name = kubernetes_config_map.external_dns.metadata[0].name
+        }
+      }]
+      extraVolumeMounts = [{
+        name      = "azure-config"
+        mountPath = "/etc/kubernetes"
+        readOnly  = true
+      }]
     }),
   ]
 
