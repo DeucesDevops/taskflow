@@ -1,6 +1,6 @@
 # Platform setup
 
-Prerequisites: Azure CLI, Terraform 1.6 or newer, kubectl, kubelogin, Helm, envsubst (gettext), and Python 3. The subscription needs permission to register resource providers and create role assignments.
+Prerequisites: Azure CLI, Terraform 1.9.8 (the version tested in CI), kubectl, kubelogin, Helm, envsubst (gettext), and Python 3. The subscription needs permission to register resource providers and create role assignments.
 
 ## State
 
@@ -57,6 +57,6 @@ Pushes do not sign in to Azure. Manually dispatch `build-push.yaml` with `publis
 
 Protect the GitHub environment named `production` with required reviewers. That gate is what `deploy.yaml` waits on.
 
-The application chart deliberately keeps example endpoints until an environment exists. Supply the real registry, PostgreSQL host/user, ingress host, and an existing scanned image tag for every service before syncing. The Argo CD application chart supports these non-secret overrides through `valuesObject`; use a private local values file when bootstrapping, as described in the cluster runbook. Never put database passwords or Redis connection strings in Helm values.
+The application chart deliberately keeps example endpoints until an environment exists. Supply the real registry, PostgreSQL host/user and ingress host before syncing. For production, promote an existing scanned SHA through the committed production values file; keep those tags out of Application overrides so future promotions remain effective. The Argo CD application chart supports these non-secret overrides through `valuesObject`; use a private local values file when bootstrapping, as described in the cluster runbook. Never put database passwords or Redis connection strings in Helm values.
 
 For GitHub to access the state backend, also set `tfstate_storage_account_id` in each environment from the bootstrap output so Terraform grants its federated identity the blob data role. Setting only the backend's account/container names does not grant data access.
