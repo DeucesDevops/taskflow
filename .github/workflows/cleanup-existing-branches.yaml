@@ -1,0 +1,112 @@
+name: Remove existing extra branches
+
+on:
+  push:
+    branches: [dev]
+    paths: [.github/workflows/cleanup-existing-branches.yaml]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: one-time-taskflow-branch-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Read the explicitly authorized branch snapshot
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Close associated pull requests and delete the extra branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          if repo != "DeucesDevops/taskflow":
+              raise RuntimeError("Unexpected repository")
+          base = "https://api.github.com/repos/" + repo
+          headers = {
+              "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+              "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+          }
+          def api(method, path, payload=None, missing_ok=False):
+              data = json.dumps(payload).encode() if payload is not None else None
+              request_headers = dict(headers)
+              if data is not None:
+                  request_headers["Content-Type"] = "application/json"
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(
+                      base + path, data=data, headers=request_headers, method=method
+                  ), timeout=30) as response:
+                      raw = response.read()
+                      return json.loads(raw) if raw else None
+              except urllib.error.HTTPError as error:
+                  if missing_ok and error.code == 404:
+                      return None
+                  raise
+
+          def pages(path):
+              found = []
+              page = 1
+              while True:
+                  separator = "&" if "?" in path else "?"
+                  batch = api("GET", path + separator + "per_page=100&page=" + str(page))
+                  found.extend(batch)
+                  if len(batch) < 100:
+                      return found
+                  page += 1
+
+          def ref_path(branch):
+              return "/git/refs/heads/" + urllib.parse.quote(branch, safe="")
+
+          with open(".github/branch-cleanup-targets.json") as source:
+              expected = json.load(source)
+          if {"dev", "main"} & set(expected):
+              raise RuntimeError("Refusing to remove a permanent branch")
+          targets = {}
+          for branch, sha in expected.items():
+              current = api("GET", ref_path(branch), missing_ok=True)
+              if current is None:
+                  continue
+              if current["object"]["sha"] != sha:
+                  raise RuntimeError("Branch changed since review: " + branch)
+              targets[branch] = sha
+
+          # Collect all open PRs before closing any, so pagination cannot skip one.
+          pulls = pages("/pulls?state=open")
+          for pr in pulls:
+              head = pr["head"]
+              if head["repo"] and head["repo"]["full_name"] == repo and head["ref"] in targets:
+                  api("PATCH", "/pulls/" + str(pr["number"]), {"state": "closed"})
+                  print("Closed branch PR #" + str(pr["number"]))
+
+          deleted = 0
+          for branch, sha in targets.items():
+              current = api("GET", ref_path(branch), missing_ok=True)
+              if current is None:
+                  continue
+              if current["object"]["sha"] != sha:
+                  raise RuntimeError("Branch changed before deletion: " + branch)
+              api("DELETE", ref_path(branch))
+              deleted += 1
+              print("Deleted " + branch)
+
+          names = sorted(item["name"] for item in pages("/branches"))
+          print("Deleted branches: " + str(deleted))
+          print("Remaining branches: " + json.dumps(names))
+          if names != ["dev", "main"]:
+              raise RuntimeError("Additional branches remain; inspect before retrying")
+          PY
