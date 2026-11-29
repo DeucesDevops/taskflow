@@ -1,0 +1,12 @@
+name: taskflow
+namespace: argocd
+project: default
+repoURL: https://github.com/DeucesDevops/taskflow
+targetRevision: main
+chartPath: helm/taskflow
+destinationNamespace: taskflow
+environment: production
+automated: false
+
+# Non-secret deployment overrides, supplied when bootstrapping an environment.
+valuesObject: {}

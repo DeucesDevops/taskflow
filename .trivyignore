@@ -1,0 +1,1 @@
+# No vulnerability exemptions. Update dependencies or base images when a gate fails.
