@@ -70,7 +70,7 @@ variable "nodes_subnet_prefix" {
 
 variable "pods_subnet_prefix" {
   type    = string
-  default = "10.40.4.0/20"
+  default = "10.40.32.0/20"
 }
 
 variable "ingress_subnet_prefix" {

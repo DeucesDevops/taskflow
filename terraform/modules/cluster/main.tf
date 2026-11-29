@@ -76,9 +76,6 @@ resource "azurerm_kubernetes_cluster" "this" {
     service_cidr      = var.service_cidr
     dns_service_ip    = var.dns_service_ip
 
-    nat_gateway_profile {
-      idle_timeout_in_minutes = 4
-    }
   }
 
   # Key Vault CSI driver. Log Analytics for Container Insights is in addons.tf.

@@ -19,6 +19,8 @@ module "network" {
 }
 
 module "cluster" {
+  depends_on = [module.network]
+
   source                          = "../../modules/cluster"
   name                            = local.names.cluster
   dns_prefix                      = local.names.cluster
@@ -72,7 +74,7 @@ module "storage" {
 }
 
 module "postgres" {
-  count  = var.enable_managed_postgres && var.postgres_administrator_password != null ? 1 : 0
+  count  = var.enable_managed_postgres ? 1 : 0
   source = "../../modules/postgres"
 
   name                   = local.names.postgres
@@ -144,7 +146,7 @@ module "platform" {
 resource "terraform_data" "postgres_password_required" {
   lifecycle {
     precondition {
-      condition     = !var.enable_managed_postgres || (var.postgres_administrator_password != null && length(var.postgres_administrator_password) >= 16)
+      condition     = !var.enable_managed_postgres || try(length(var.postgres_administrator_password) >= 16, false)
       error_message = "Set TF_VAR_postgres_administrator_password to at least 16 URL-safe characters when enable_managed_postgres is true. Do not commit it."
     }
   }

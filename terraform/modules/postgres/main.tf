@@ -1,7 +1,7 @@
 resource "terraform_data" "password_required" {
   lifecycle {
     precondition {
-      condition     = var.administrator_password != null && length(var.administrator_password) >= 16
+      condition     = try(length(var.administrator_password) >= 16, false)
       error_message = "administrator_password must be at least 16 characters and must not be committed."
     }
   }
