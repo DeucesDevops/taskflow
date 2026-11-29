@@ -42,6 +42,7 @@ class ChartContractTest(unittest.TestCase):
             "kind: ExternalSecret",
         ):
             self.assertIn(kind, rendered)
+        self.assertIn("apiVersion: external-secrets.io/v1beta1", rendered)
         self.assertIn("azure.workload.identity/use: \"true\"", rendered)
         self.assertIn("cert-manager.io/cluster-issuer:", rendered)
         self.assertIn("ingressClassName: nginx", rendered)

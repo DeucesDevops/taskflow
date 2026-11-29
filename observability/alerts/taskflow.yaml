@@ -24,7 +24,7 @@ spec:
           annotations:
             summary: "TaskFlow pod {{ $labels.pod }} is restarting"
         - alert: TaskFlowIngressDown
-          expr: kube_ingress_info{namespace="taskflow", ingress="frontend"} == 0
+          expr: absent(kube_ingress_info{namespace="taskflow", ingress="frontend"})
           for: 10m
           labels:
             severity: page

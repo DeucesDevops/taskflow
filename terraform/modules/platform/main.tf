@@ -244,5 +244,5 @@ resource "helm_release" "rabbitmq" {
     value = "credential"
   }
 
-  depends_on = [kubernetes_secret.broker]
+  depends_on = [kubernetes_secret.broker, helm_release.kube_prometheus_stack]
 }

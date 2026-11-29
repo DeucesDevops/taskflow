@@ -8,7 +8,7 @@ COPY src ./src
 COPY test ./test
 RUN npm run build && npm test && npm prune --omit=dev
 
-FROM gcr.io/distroless/cc-debian12:nonroot AS runtime
+FROM gcr.io/distroless/cc-debian13:nonroot AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build /usr/local/bin/node /usr/local/bin/node

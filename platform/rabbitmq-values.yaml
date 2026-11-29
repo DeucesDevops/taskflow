@@ -12,6 +12,10 @@ resources:
     memory: 512Mi
 metrics:
   enabled: true
+  serviceMonitor:
+    enabled: true
+    labels:
+      release: kube-prometheus-stack
 service:
   type: ClusterIP
 extraConfiguration: |

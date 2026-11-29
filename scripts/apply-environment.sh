@@ -78,4 +78,10 @@ envsubst '${KEY_VAULT_URI}' \
   < "${ROOT}/platform/external-secrets/cluster-secret-store.yaml" > "${render_dir}/cluster-secret-store.yaml"
 kubectl apply -f "${render_dir}/cluster-issuer.yaml"
 kubectl apply -f "${render_dir}/cluster-secret-store.yaml"
+kubectl apply -f "${ROOT}/observability/alerts/taskflow.yaml"
+kubectl create configmap taskflow-dashboard --namespace monitoring \
+  --from-file="taskflow.json=${ROOT}/observability/dashboards/taskflow.json" \
+  --dry-run=client -o yaml \
+  | kubectl label --local -f - grafana_dashboard=1 -o yaml \
+  | kubectl apply -f -
 log "Applied ${ENVIRONMENT}. Argo CD host is argocd.${DOMAIN_NAME} once DNS is delegated."
