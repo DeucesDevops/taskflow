@@ -2,93 +2,139 @@ version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: npm
     directory: /frontend
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: npm
     directory: /auth-service
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: maven
     directory: /project-service
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: gomod
     directory: /task-service
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: pip
     directory: /notification-service
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: docker
     directory: /frontend
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: docker
     directory: /auth-service
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: docker
     directory: /project-service
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: docker
     directory: /task-service
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: docker
     directory: /notification-service
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: terraform
     directory: /terraform/bootstrap
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: terraform
     directory: /terraform/modules/network
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: terraform
     directory: /terraform/modules/cluster
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: terraform
     directory: /terraform/modules/registry
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: terraform
     directory: /terraform/modules/dns
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: terraform
     directory: /terraform/modules/storage
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: terraform
     directory: /terraform/modules/identity
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: terraform
     directory: /terraform/modules/platform
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: terraform
     directory: /terraform/modules/postgres
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: terraform
     directory: /terraform/modules/redis
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: terraform
     directory: /terraform/environments/dev
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
   - package-ecosystem: terraform
     directory: /terraform/environments/production
+    target-branch: dev
+    open-pull-requests-limit: 10
     schedule:
       interval: weekly
