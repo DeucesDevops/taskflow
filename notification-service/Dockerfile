@@ -12,7 +12,13 @@ RUN /opt/venv/bin/python -m unittest discover -s tests -v \
 FROM python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PATH="/opt/venv/bin:$PATH"
 WORKDIR /app
-RUN rm -rf /usr/local/lib/python3.13/site-packages/pip* \
+RUN apk add --no-cache --upgrade \
+        busybox=1.37.0-r32 \
+        busybox-binsh=1.37.0-r32 \
+        ssl_client=1.37.0-r32 \
+        libcrypto3=3.5.10-r0 \
+        libssl3=3.5.10-r0 \
+    && rm -rf /usr/local/lib/python3.13/site-packages/pip* \
     && rm -f /usr/local/bin/pip /usr/local/bin/pip3 /usr/local/bin/pip3.13
 COPY --from=dependencies /opt/venv /opt/venv
 COPY --from=dependencies --chown=65532:65532 /build/app ./app
